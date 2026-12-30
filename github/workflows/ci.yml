@@ -1,0 +1,63 @@
+
+name: Local PDF RAG Assistant - CI Pipeline
+
+# Trigger pipeline on push and pull requests
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+# GitHub permissions
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+
+    name: Python Build and Test
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Step 1: Get source code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Install Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      # Step 3: Upgrade pip
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
+
+      # Step 4: Install dependencies
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      # Step 5: Check dependency consistency
+      - name: Check Dependencies
+        run: pip check
+
+      # Step 6: Check Python syntax
+      - name: Python Syntax Check
+        run: python -m compileall -q app.py
+
+      # Step 7: Run automated tests if available
+      - name: Run Tests
+        run: |
+          if [ -d tests ]; then
+            pip install pytest
+            python -m pytest tests/ -v
+          else
+            echo "No tests directory found. Skipping tests."
+          fi
